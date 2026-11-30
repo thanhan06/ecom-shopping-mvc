@@ -12,7 +12,7 @@ document.addEventListener("DOMContentLoaded", function () {
   if (form) {
     // KIỂM TRA TỒN KHO KHI RỜI Ô NHẬP
     form.addEventListener("focusout", async function (event) {
-      if (!event.target?.name?.endsWith(".quantity")) return;
+      if (!event.target?.classList.contains("quantity-input")) return;
 
       const quantityInput = event.target;
       console.log("quantityInput", quantityInput);
@@ -78,6 +78,7 @@ document.addEventListener("DOMContentLoaded", function () {
         console.error(error);
         errors.set(productId, "Không thể lưu giỏ hàng.");
       }
+      updateErrors();
     });
 
     // CHẶN SUBMIT
@@ -111,17 +112,17 @@ document.addEventListener("DOMContentLoaded", function () {
       }
 
       // Chỉ gửi những sản phẩm có số lượng hợp lệ
-      rows.forEach((row) => {
-        const idInput = row.querySelector(".product-id-input");
-        const quantityInput = row.querySelector(".quantity-input");
+      // rows.forEach((row) => {
+      //   const idInput = row.querySelector(".product-id-input");
+      //   const quantityInput = row.querySelector(".quantity-input");
 
-        const quantity = Number(quantityInput.value);
+      //   const quantity = Number(quantityInput.value);
 
-        const valid = Number.isInteger(quantity) && quantity > 0;
+      //   const valid = Number.isInteger(quantity) && quantity > 0;
 
-        idInput.disabled = !valid;
-        quantityInput.disabled = !valid;
-      });
+      //   idInput.disabled = !valid;
+      //   quantityInput.disabled = !valid;
+      // });
     });
   }
 });

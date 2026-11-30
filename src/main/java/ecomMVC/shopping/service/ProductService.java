@@ -1,6 +1,7 @@
 package ecomMVC.shopping.service;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
@@ -15,9 +16,10 @@ public interface ProductService {
 
     public ProductResponse getProductById(String productId);
 
-    public void validateProductAndQuantity(OrderItemRequest orderItemRequest, CheckoutResult result);
+    public void validateProductAndQuantity(String productId,
+            Integer quantity, CheckoutResult result);
 
-    public CheckoutResult processCheckout(List<OrderItemRequest> orderItems);
+    public CheckoutResult processCheckout(Map<String, Integer> cart);
 
     public Page<ProductResponse> getActiveProductsWithFilters(
             String productName, String productTypeId, String description, int page, int size);

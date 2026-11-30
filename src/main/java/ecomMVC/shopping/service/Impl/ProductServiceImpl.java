@@ -1,6 +1,7 @@
 package ecomMVC.shopping.service.Impl;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -43,24 +44,25 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public void validateProductAndQuantity(OrderItemRequest orderItemRequest, CheckoutResult result) {
+    public void validateProductAndQuantity(String productId,
+            Integer quantity, CheckoutResult result) {
         // 1. Kiểm tra đầu vào
-        if (orderItemRequest.getQuantity() == null || orderItemRequest.getQuantity() <= 0) {
-            result.addError("Sản phẩm mã " + orderItemRequest.getProductId() + " có số lượng không hợp lệ.");
+        if (quantity == null || quantity <= 0) {
+            result.addError("Sản phẩm mã " + productId + " có số lượng không hợp lệ.");
             return; // Dùng return thay cho continue để thoát sớm khỏi hàm này
         }
 
         // 2. Truy vấn Database
-        ProductResponse product = this.getProductById(orderItemRequest.getProductId());
+        ProductResponse product = this.getProductById(productId);
 
         // 3. Xử lý tồn kho
         if (product == null) {
-            result.addError("Sản phẩm mã " + orderItemRequest.getProductId() + " không tồn tại.");
+            result.addError("Sản phẩm mã " + productId + " không tồn tại.");
             return; // Thoát sớm
         }
 
-        if (orderItemRequest.getQuantity() <= product.productAmount()) {
-            OrderItemDTO item = new OrderItemDTO(product, orderItemRequest.getQuantity());
+        if (quantity <= product.productAmount()) {
+            OrderItemDTO item = new OrderItemDTO(product, quantity);
             result.addItem(item); // Hợp lệ thì thêm vào giỏ
         } else {
             result.addError("Sản phẩm '" + product.productName() + "' vượt quá tồn kho (chỉ còn "
@@ -69,11 +71,11 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public CheckoutResult processCheckout(List<OrderItemRequest> orderItems) {
+    public CheckoutResult processCheckout(Map<String,Integer> carts) {
         CheckoutResult result = new CheckoutResult();
 
-        for (OrderItemRequest orderItemRequest : orderItems) {
-            validateProductAndQuantity(orderItemRequest, result);
+        for (Map.Entry<String,Integer> cart : carts.entrySet()) {
+            validateProductAndQuantity(cart.getKey(),cart.getValue(), result);
         }
 
         return result;

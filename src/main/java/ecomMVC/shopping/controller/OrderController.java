@@ -2,6 +2,7 @@ package ecomMVC.shopping.controller;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -17,7 +18,9 @@ import ecomMVC.shopping.constant.Constant;
 import ecomMVC.shopping.dto.CheckoutResult;
 import ecomMVC.shopping.dto.req.OrderItemRequest;
 import ecomMVC.shopping.dto.req.OrderRequest;
+import ecomMVC.shopping.service.CartService;
 import ecomMVC.shopping.service.ProductService;
+import jakarta.servlet.http.HttpSession;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 
@@ -30,6 +33,9 @@ public class OrderController {
 
     @Autowired
     ProductService productService;
+
+    @Autowired 
+    CartService cartService;
 
     @GetMapping("/order/summary")
     public String showOrders(Model model) {
@@ -45,11 +51,12 @@ public class OrderController {
 
     @PostMapping("/order/checkout")
     public String processCheckout(
-            @ModelAttribute OrderRequest orderRequest,
+            // @ModelAttribute OrderRequest orderRequest,
+            HttpSession session,
             Model model,
             RedirectAttributes redirectAttributes) {
 
-        List<OrderItemRequest> orderItems = orderRequest.getOrderItems();
+        Map<String,Integer> orderItems = cartService.getCart(session);
 
         // 1. Chốt chặn cơ bản nhất
         // if (productIds == null || quantities == null || productIds.isEmpty()) {

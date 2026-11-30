@@ -1,7 +1,6 @@
 package ecomMVC.shopping.dto;
 
 import ecomMVC.shopping.dto.res.ProductResponse;
-import ecomMVC.shopping.entity.ProductEntity;
 
 public class OrderItemDTO {
     private ProductResponse product;
