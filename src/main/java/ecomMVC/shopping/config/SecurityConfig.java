@@ -23,7 +23,7 @@ public class SecurityConfig {
             )
             .formLogin(form -> form
                 .loginPage("/login") // Bỏ comment nếu bạn tự tạo trang login.html
-                .defaultSuccessUrl("/products", true) // Đăng nhập thành công thì chuyển về trang chủ
+                .defaultSuccessUrl("/products", true) // Đăng nhập thành công thì chuyển về trang products
                 .permitAll()
             )
             .logout(logout -> logout

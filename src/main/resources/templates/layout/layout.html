@@ -34,7 +34,7 @@
         <!-- Đổi #httpServletRequest.requestURI thành #ctx.springRequestContext.requestUri -->
         <div class="page-layout">
             <header
-                th:replace="~{fragments/header :: header(currentUrl=${currentUrl})}"></header>
+                th:replace="~{fragments/header :: header(currentUrl=${currentUrl}, previous=${previous})}"></header>
 
             <!-- Khu vực đổ dữ liệu của trang con -->
             <main layout:fragment="content">

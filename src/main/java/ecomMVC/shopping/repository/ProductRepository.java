@@ -6,12 +6,14 @@ import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import ecomMVC.shopping.entity.ProductEntity;
+import jakarta.persistence.LockModeType;
 
 @Repository
 public interface ProductRepository extends JpaRepository<ProductEntity, String> {
@@ -27,6 +29,9 @@ public interface ProductRepository extends JpaRepository<ProductEntity, String> 
         @Query("SELECT p FROM ProductEntity p JOIN FETCH p.productType pt WHERE p.productId = :productId")
         Optional<ProductEntity> findByIdWithProductType(@Param("productId") String productId);
 
+        // Hàm tìm kiếm sản phẩm theo các tiêu chí: productName, productTypeId,
+        // description, order by tổng số lượng bán ra (từ cao đến thấp) và productId (từ
+        // cao đến thấp)
         // 2. Đã thêm các từ khóa AND, khoảng trắng và sửa lỗi chính tả description
         @Query(value = "SELECT p FROM ProductEntity p "
                         + "JOIN FETCH p.productType pt "
@@ -61,4 +66,11 @@ public interface ProductRepository extends JpaRepository<ProductEntity, String> 
         // :amount "
         // + "WHERE p.productId = :id AND p.productAmount >= :amount")
         // int deductStock(@Param("id") String id, @Param("amount") Integer amount);
+
+        //Hàm lấy sản phẩm theo productId, dùng để kiểm tra tồn kho khi đặt hàng
+        //Tạo khóa Write Lock để tránh tình trạng overselling khi nhiều người đặt hàng cùng lúc
+        @Lock(LockModeType.PESSIMISTIC_WRITE)
+        @Query("SELECT p FROM ProductEntity p WHERE p.productId = :productId")
+        Optional<ProductEntity> findByIdForUpdate(@Param("productId") String productId);
+
 }

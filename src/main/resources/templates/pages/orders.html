@@ -10,20 +10,6 @@
     </head>
     <body>
         <div layout:fragment="content">
-            <div style="margin-bottom: 20px;">
-                <span style="font-weight: bold;">Ngôn ngữ / Language: </span>
-                <a th:href="@{''(lang=vi)}">Tiếng Việt</a> |
-                <a th:href="@{''(lang=en)}">English</a>
-            </div>
-            <p>Xin chào, <span sec:authentication="name"></span>!</p>
-
-            <form th:action="@{/logout}" method="post" style="display: inline;">
-                <button type="submit" class="btn btn-danger">Đăng xuất</button>
-            </form>
-            <div sec:authorize="hasRole('ADMIN')">
-                <span style="color: red; font-weight: bold;">Bạn có quyền
-                    ADMIN</span>
-            </div>
             <h1>Order Page</h1>
             <!-- Vùng hiển thị thông báo lỗi/thành công từ FlashAttributes -->
             <div id="messageContainer" style="margin-bottom: 20px;">
@@ -35,19 +21,46 @@
                     style="color: green; font-weight: bold;"></p>
             </div>
             <!-- Form Đặt hàng hàng loạt (Bulk Order) -->
-            <form id="bulkOrderFormConfirm" th:action="@{/order/confirm}"
-                method="post">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Name</th>
-                            <th>Description</th>
-                            <th>Price</th>
-                            <th>Product Type</th>
-                            <th>Quantity</th>
-                        </tr>
-                    </thead>
+            <form th:action="@{/order/confirm}" method="post">
+
+                <!-- Thông tin khách hàng -->
+                <div class="mb-3">
+                    <label for="customerName" class="form-label">
+                        Tên khách hàng
+                    </label>
+                    <input type="text"
+                        class="form-control"
+                        id="customerName"
+                        name="customerName"
+                        required
+                        maxlength="200">
+                </div>
+
+                <div class="mb-3">
+                    <label for="orderDeliveryAddress" class="form-label">
+                        Địa chỉ giao hàng
+                    </label>
+                    <input type="text"
+                        class="form-control"
+                        id="orderDeliveryAddress"
+                        name="orderDeliveryAddress"
+                        required
+                        maxlength="400">
+                </div>
+
+                <div class="mb-3">
+                    <label for="orderDeliveryDate" class="form-label">
+                        Ngày giao hàng
+                    </label>
+                    <input type="date"
+                        class="form-control"
+                        id="orderDeliveryDate"
+                        name="orderDeliveryDate"
+                        required>
+                </div>
+
+                <!-- Bảng sản phẩm -->
+                <table class="table">
                     <tbody>
                         <tr th:each="item : ${selectedItems}">
                             <td th:text="${item.product.productId}"></td>
@@ -55,29 +68,30 @@
                             <td th:text="${item.product.description}"></td>
                             <td th:text="${item.product.price}"></td>
                             <td th:text="${item.product.productTypeName}"></td>
+
                             <td>
-                                <!-- Mảng Product IDs ẩn -->
-                                <input type="hidden" name="productIds"
+                                <input type="hidden"
+                                    name="productIds"
                                     th:value="${item.product.productId}">
 
-                                <!-- Mảng Số lượng (để trống, không set value mặc định) -->
                                 <input type="number"
                                     name="quantities"
-                                    th:id="'quantity_' + ${item.product.productId}"
                                     th:value="${item.quantity}"
-                                    min="0"
+                                    min="1"
                                     required>
                             </td>
                         </tr>
                     </tbody>
                 </table>
-                <br>
-                <button type="submit" class="btn btn-primary">Tạo đơn
-                    hàng</button>
+
+                <button type="submit" class="btn btn-primary">
+                    Xác nhận đặt hàng
+                </button>
+
             </form>
         </div>
         <th:block layout:fragment="page-js">
-            <script th:src="@{/js/login.js}"></script>
+            <script th:src="@{/js/order.js}"></script>
         </th:block>
     </body>
 </html>

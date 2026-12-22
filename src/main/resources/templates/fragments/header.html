@@ -1,10 +1,12 @@
 <!-- fragments/header.html -->
-<header th:fragment="header(currentUrl)" class ="page-header">
+<header th:fragment="header(currentUrl, previous)" class ="page-header">
     <nav class="d-flex justify-content-end align-items-center my-2 gap-2">
         <a class="d-flex align-items-center"
-           th:href="@{/}"
-           th:classappend="${currentUrl == '/' ? 'active' : ''}">
-            Trang chủ
+           th:href="${backUrl != null ? backUrl : '/'}"
+           th:classappend="${currentUrl == '/' ? 'active' : ''}"
+           th:text="${previous == null ? 'Trang chủ' : previous}"
+           >
+           
         </a>
 
         <p class="mb-0">

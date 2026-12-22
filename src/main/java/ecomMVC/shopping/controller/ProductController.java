@@ -38,7 +38,11 @@ public class ProductController {
         
         int pageSize = 5; // Số lượng sản phẩm trên mỗi trang
         Page<ProductResponse> productPage = productService.getActiveProductsWithFilters(productName, productTypeId, description, pageNo, pageSize);
-
+        
+        // Chuyển hướng cho header
+        model.addAttribute("currentUrl", "/products");
+        model.addAttribute("previous", "Trang chủ");
+        model.addAttribute("backUrl", "/");
         // Đẩy danh sách sản phẩm xuống view
         model.addAttribute("products", productPage.getContent());
         

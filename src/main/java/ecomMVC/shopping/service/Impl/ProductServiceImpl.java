@@ -61,13 +61,19 @@ public class ProductServiceImpl implements ProductService {
             return; // Thoát sớm
         }
 
-        if (quantity <= product.productAmount()) {
-            OrderItemDTO item = new OrderItemDTO(product, quantity);
-            result.addItem(item); // Hợp lệ thì thêm vào giỏ
-        } else {
+        // if (quantity <= product.productAmount()) {
+        //     OrderItemDTO item = new OrderItemDTO(product, quantity);
+        //     result.addItem(item); // Hợp lệ thì thêm vào giỏ
+        // } else {
+        //     result.addError("Sản phẩm '" + product.productName() + "' vượt quá tồn kho (chỉ còn "
+        //             + product.productAmount() + ").");
+        // }
+        if (quantity > product.productAmount()) {
             result.addError("Sản phẩm '" + product.productName() + "' vượt quá tồn kho (chỉ còn "
                     + product.productAmount() + ").");
         }
+        OrderItemDTO item = new OrderItemDTO(product, quantity);
+        result.addItem(item);
     }
 
     @Override
