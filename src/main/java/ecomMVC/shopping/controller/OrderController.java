@@ -114,6 +114,7 @@ public class OrderController {
     // BƯỚC 3: Xử lý khi bấm "Xác nhận đặt hàng" ở trang order.html
     @PostMapping("/order/confirm")
     public String confirmOrder(
+            HttpSession session,
             @RequestParam("customerName") String customerName,
             @RequestParam("orderDeliveryAddress") String orderDeliveryAddress,
             @RequestParam("orderDeliveryDate") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate orderDeliveryDate,
@@ -151,16 +152,8 @@ public class OrderController {
                 return "redirect:/order/summary";
             }
 
-            // Không cho phép trùng productId trong form
-            if (orderItems.containsKey(productId)) {
-                redirectAttributes.addFlashAttribute(
-                        "errorList",
-                        List.of("Danh sách sản phẩm có mã bị trùng."));
-
-                return "redirect:/order/summary";
-            }
-
-            orderItems.put(productId, quantity);
+            // Nếu có trùng productId thì cộng dồn số lượng
+            orderItems.merge(productId, quantity, Integer::sum);
         }
 
         // 3. Gọi Service xử lý toàn bộ nghiệp vụ
@@ -189,6 +182,9 @@ public class OrderController {
         redirectAttributes.addFlashAttribute(
                 "successMessage",
                 "Đặt hàng thành công!");
+        
+        // 6. Xóa giỏ hàng
+        cartService.clearCart(session);
 
         return "redirect:/products";
     }

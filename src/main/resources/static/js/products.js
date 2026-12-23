@@ -27,7 +27,7 @@ document.addEventListener("DOMContentLoaded", function () {
         errors.delete(productId);
 
         try {
-          await updateCart(productId, 0);
+          await deleteCartItem(productId); // Xóa sản phẩm khỏi giỏ hàng nếu số lượng không hợp lệ
         } catch (error) {
           console.error("Lỗi khi xóa sản phẩm khỏi giỏ hàng:", error);
           errors.set(productId, "Không thể cập nhật giỏ hàng.");
@@ -41,8 +41,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
       if (!Number.isInteger(quantity) || quantity <= 0) {
         errors.set(productId, "Số lượng phải là một số nguyên dương.");
-
+        await deleteCartItem(productId); // Xóa sản phẩm khỏi giỏ hàng nếu số lượng không hợp lệ
         updateErrors();
+
         return;
       }
       let data;
@@ -152,4 +153,21 @@ async function updateCart(productId, quantity) {
   if (!response.ok) {
     throw new Error("Không thể lưu giỏ hàng.");
   }
+}
+
+async function deleteCartItem(productId) {
+  const params = new URLSearchParams();
+  params.append("productId", productId);
+
+  // Lấy CSRF token từ HTML
+  const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+
+  const response = await fetch("/cart/delete", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+      "X-CSRF-TOKEN": csrfToken,
+    },
+    body: params,
+  });
 }

@@ -24,4 +24,12 @@ public class CartController {
     ){
         cartService.updateCart(session, productId, quantity);
     }
+
+    @PostMapping("/cart/delete")
+    public void deleteCartItem(
+        @RequestParam String productId,
+        HttpSession session
+    ){
+        cartService.deleteCartItem(session, productId);
+    }
 }

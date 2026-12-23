@@ -7,6 +7,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -128,6 +130,9 @@ public class OrderServiceImpl implements OrderService {
         // 6. Create ProductOrderEntity records
         List<ProductOrderEntity> orders = new ArrayList<>();
 
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String createUser = authentication.getName();
+
         for (String productId : sortedProductIds) {
 
             ProductEntity product = products.get(productId);
@@ -145,6 +150,7 @@ public class OrderServiceImpl implements OrderService {
                     .orderStatus(OrderStatusEnum.PENDING)
                     .orderDeliveryAddress(orderDeliveryAddress)
                     .orderDeliveryDate(orderDeliveryDate)
+                    .createUser(createUser)
                     .build();
 
             orders.add(order);

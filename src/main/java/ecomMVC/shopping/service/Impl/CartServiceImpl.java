@@ -1,6 +1,6 @@
 package ecomMVC.shopping.service.Impl;
 
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 import org.springframework.stereotype.Service;
@@ -19,7 +19,7 @@ public class CartServiceImpl implements CartService {
         Map<String, Integer> cart = (Map<String, Integer>) httpSession.getAttribute(CART_SESSION_KEY);
 
         if (cart == null) {
-            cart = new HashMap<>();
+            cart = new LinkedHashMap<>();
             httpSession.setAttribute(CART_SESSION_KEY, cart);
         }
 
@@ -40,6 +40,13 @@ public class CartServiceImpl implements CartService {
     @Override
     public void clearCart(HttpSession httpSession) {
         httpSession.removeAttribute(CART_SESSION_KEY);
+    }
+
+    @Override
+    public void deleteCartItem(HttpSession httpSession, String productId) {
+        Map<String,Integer> cart= getCart(httpSession);
+        cart.remove(productId);
+        httpSession.setAttribute(CART_SESSION_KEY, cart);
     }
 
 }

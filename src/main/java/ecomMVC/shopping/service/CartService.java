@@ -13,4 +13,6 @@ public interface CartService {
     public void updateCart(HttpSession httpSession, String productId, Integer quantity);
 
     public void clearCart(HttpSession httpSession);
+
+    public void deleteCartItem(HttpSession httpSession, String productId);
 }
